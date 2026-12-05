@@ -75,8 +75,11 @@ jobs:
       - name: Commit ve push
         run: |
           set -euo pipefail
+          cd "${GITHUB_WORKSPACE:?}"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config user.name "veilzon"
           git config user.email "veilzon@users.noreply.github.com"
+          git status --short
           git add media-video/animecix
           if git diff --cached --quiet; then
             echo "Değişiklik yok"
