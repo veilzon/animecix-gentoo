@@ -1,0 +1,86 @@
+name: Release auto-bump
+
+# AnimeciX'in son release'ini izler; yeni sürüm varsa ebuild'i ve
+# Manifest'i üretip overlay'e commit eder. Asıl doğrulama ci.yml'de.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "AnimeciX tag (boşsa son release)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gentoo-bump
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      needed: ${{ steps.check.outputs.needed }}
+      tag: ${{ steps.check.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sürüm karşılaştır
+        id: check
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG=$(curl -fsSLI -o /dev/null -w '%{url_effective}' \
+              https://github.com/veilzon/animecix-linux/releases/latest | sed 's#.*/tag/##')
+          fi
+          CURRENT=$(ls media-video/animecix/animecix-*.ebuild | \
+            sed -E 's/.*animecix-([0-9.]+)\.ebuild/\1/' | sort -V | tail -n1)
+          echo "latest=$TAG current=$CURRENT"
+          if [ -n "$TAG" ] && [ "${TAG#v}" != "$CURRENT" ]; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  bump:
+    needs: check
+    if: needs.check.outputs.needed == 'true'
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/gentoo/stage3:latest
+    timeout-minutes: 120
+    steps:
+      - name: Portage araçlarını hazırla
+        run: |
+          set -euo pipefail
+          emerge --sync
+          emerge -q dev-vcs/git dev-lang/python net-misc/curl
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ebuild ve Manifest üret
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          set -euo pipefail
+          ./scripts/bump.sh "$TAG"
+
+      - name: Commit ve push
+        run: |
+          set -euo pipefail
+          git config user.name "veilzon"
+          git config user.email "veilzon@users.noreply.github.com"
+          git add media-video/animecix
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok"
+            exit 0
+          fi
+          git commit -m "chore: bump to ${{ needs.check.outputs.tag }}"
+          git push
