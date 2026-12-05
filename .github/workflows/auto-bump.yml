@@ -4,7 +4,7 @@ name: Release auto-bump
 # Manifest'i üretip overlay'e commit eder. Asıl doğrulama ci.yml'de.
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       tag:
