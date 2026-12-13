@@ -17,6 +17,7 @@ allocator-api2@0.2.21
 alsa@0.9.1
 alsa-sys@0.3.1
 async-compression@0.4.54
+async-trait@0.1.92
 atomic-waker@1.1.2
 autocfg@1.5.1
 base64@0.22.1
@@ -195,7 +196,7 @@ semver@1.0.28
 serde@1.0.229
 serde_core@1.0.229
 serde_derive@1.0.229
-serde_json@1.0.151
+serde_json@1.0.157
 serde_spanned@0.6.9
 serde_urlencoded@0.7.1
 sha2@0.10.9

@@ -2,8 +2,8 @@
 # AnimeciX Gentoo overlay sürüm yükseltme betiği.
 #
 # Kullanım:
-#   ./scripts/bump.sh v1.4.6          # yeni ebuild + Manifest
-#   ./scripts/bump.sh v1.4.6 --check  # yalnız üretip mevcut ebuild ile karşılaştır
+#   ./scripts/bump.sh v1.5.0.0009    # yeni ebuild + Manifest
+#   ./scripts/bump.sh v1.5.0.0009 --check (yalnız üretip karşılaştır)
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -13,11 +13,11 @@ die() {
 	exit 1
 }
 
-[[ $# -ge 1 && $# -le 2 ]] || die "kullanım: $0 vX.Y.Z [--check]"
+[[ $# -ge 1 && $# -le 2 ]] || die "kullanım: $0 vX.Y.Z[.W] [--check]"
 
 TAG="$1"
 CHECK="${2:-}"
-[[ "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "geçersiz sürüm: $TAG"
+[[ "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || die "geçersiz sürüm: $TAG"
 TAG="v${TAG#v}"
 PV="${TAG#v}"
 [[ -z "$CHECK" || "$CHECK" == "--check" ]] || die "bilinmeyen seçenek: $CHECK"
